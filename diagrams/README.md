@@ -1,15 +1,15 @@
-# Diagram atlas
+# Схемы инфраструктуры
 
-[Project overview](../README.md) · [Evidence register](../inventory/README.md)
+[Обзор](../README.md) · [Реестр](../inventory/README.md)
 
-Each page contains editable Mermaid source in a Markdown fence. Solid lines show observed relationships at the level stated in the caption. Dotted lines require the qualification on that page. Arrows follow the labelled interaction or dependency.
+Каждая страница содержит редактируемый блок Mermaid. Стрелки указывают направление взаимодействия или зависимости. Подпись под схемой уточняет, какие связи проверены и что обозначает пунктир. Имена ролей и зон совпадают с обозначениями в реестре и [описании сети](../network/README.md).
 
-1. [Lab topology](01-overview.md)
-2. [Physical interfaces and logical paths](02-network.md)
-3. [Zone interactions](03-zones.md)
-4. [Compute and virtual networking](04-compute.md)
-5. [Directory replication and DNS](05-identity.md)
-6. [Storage and disk dependencies](06-storage.md)
-7. [Monitoring components](07-monitoring.md)
-8. [Service dependencies](08-services.md)
-9. [Backup scope and recovery boundary](09-recovery.md)
+1. [Общая топология лаборатории](01-overview.md)
+2. [Физические интерфейсы и логические сети](02-network.md)
+3. [Взаимодействие сетевых зон](03-zones.md)
+4. [Виртуализация и подключение ВМ](04-compute.md)
+5. [Репликация Active Directory и DNS](05-identity.md)
+6. [Хранилища и размещение дисков](06-storage.md)
+7. [Компоненты мониторинга](07-monitoring.md)
+8. [Зависимости инфраструктурных сервисов](08-services.md)
+9. [Резервное копирование и восстановление](09-recovery.md)

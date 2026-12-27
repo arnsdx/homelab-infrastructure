@@ -1,18 +1,18 @@
-# 06 · Storage and disk dependencies
+# 06 · Хранилища и размещение дисков
 
-[Atlas](README.md) · [Engineering notes](../storage/README.md)
+[Все схемы](README.md) · [Подробное описание](../storage/README.md)
 
 ```mermaid
 flowchart TB
-  A["SATA SSD"] --> T["LVM thin pool"]
-  T --> GA["Guest disks"]
+  A["SATA SSD"] --> T["Тонкий пул LVM"]
+  T --> GA["Диски ВМ"]
   N["NVMe"] --> F["LVM"]
-  F --> OS["Monitor boot disk"]
-  H["MD RAID10"] --> R["ext4 directory"]
-  R --> DATA["Monitor database disk"]
-  R --> OTHER["Additional VM disks"]
-  B["MD RAID1"] --> AR["VM archives"]
-  SMB["OpenWrt SMB"] -->|CIFS| ISO["ISO mounts"]
+  F --> OS["Загрузочный диск Monitor"]
+  H["MD RAID10"] --> R["Каталог на ext4"]
+  R --> DATA["Диск базы данных Monitor"]
+  R --> OTHER["Диски других ВМ"]
+  B["MD RAID1"] --> AR["Архивы ВМ"]
+  SMB["OpenWrt SMB"] -->|CIFS| ISO["Подключение ISO"]
 ```
 
-Selected storage dependencies. The system and database volumes illustrate separate guest disk placement.
+На примере Monitor показано, как системный том и база данных размещены на разных виртуальных дисках и физических носителях.

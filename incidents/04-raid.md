@@ -1,43 +1,43 @@
-# Correlating array state with VM storage
+# Отключение дисков в RAID10
 
-[Case index](README.md) · [Engineering context](../storage/README.md)
+[Все разборы](README.md) · [Данные инвентаризации](../storage/README.md)
 
-## Problem
+## Описание проблемы
 
-Earlier drive disconnects required an investigation of Linux MD storage.
+В ходе эксплуатации отключались отдельные накопители программного RAID10.
 
-## Symptoms
+## Симптомы
 
-Member availability changed while the storage stack still presented a filesystem.
+Массив переходил в деградированное состояние.
 
-## Impact
+## Влияние
 
-The maintenance scope depended on which virtual disks used the filesystem.
+Для определения затронутых сервисов потребовалось проследить размещение дисков ВМ. Сведения о потере данных отсутствуют.
 
-## Diagnostics
+## Диагностика
 
-Trace guest device, PVE storage entry, mount, MD layout and physical membership. Compare the configured member count with devices in sync.
+При инвентаризации проверена цепочка от диска ВМ через хранилище Proxmox и точку монтирования до состава MD.
 
-## Hypotheses
+## Гипотезы
 
-Device health, cabling, power and controller behavior were considered. No original cause is asserted.
+Возможные причины включают неисправность носителя, кабеля, питания или контроллера. По имеющимся данным причину установить нельзя.
 
-## Established facts
+## Установленные факты
 
-The lab uses MD-backed ext4 storage for virtual disks and a separate mirror for VM archives.
+Для части дисков ВМ используется ext4 поверх MD. Архивы ВМ размещаются на отдельном зеркале.
 
-## Resolution
+## Решение
 
-The operator reports historical recovery work. The original sequence was not recorded in sufficient detail to reproduce it.
+По данным владельца ранее выполнялись восстановительные работы. Полная последовательность действий неизвестна. Во время инвентаризации изменения массива не проводились.
 
-## Last known state
+## Итоговое состояние
 
-The inventory mapped the block devices through to guest volumes and identified which applications use separate system and data disks.
+Составлена карта зависимости приложений от дисков. Выделены ВМ с раздельным размещением системного тома и данных.
 
-## Lesson
+## Уроки
 
-A mounted filesystem alone cannot establish array redundancy.
+Смонтированная файловая система и нулевой счётчик неисправных подключённых устройств не гарантируют полный состав массива.
 
-## Prevention
+## Профилактика
 
-Monitor membership and background operations. Retain private device history and the VM-to-storage dependency map.
+Контролировать число синхронизированных участников и фоновые операции. Сохранять историю дисков и обновлять карту зависимости ВМ от хранилищ.

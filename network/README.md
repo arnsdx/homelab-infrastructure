@@ -1,20 +1,25 @@
-# Physical and virtual networking
+# Физические и виртуальные сети
 
-[Network diagram](../diagrams/02-network.md) · [Zone interactions](../diagrams/03-zones.md) · [Policy analysis](firewall.md)
+[Топология](../diagrams/02-network.md) · [Взаимодействие зон](../diagrams/03-zones.md) · [Политика OPNsense](firewall.md)
 
-OPNsense provides inter-VLAN routing. The Allied Telesis core connects the switching environment. The OpenWrt access point bridges wireless traffic into tagged networks and provides SMB access. The diagram shows logical adjacency. Exact switch patching is outside the public scope.
+OPNsense маршрутизирует трафик между VLAN. Ядро сети — Allied Telesis AR-G580. Точка OpenWrt передаёт трафик нескольких беспроводных сетей по тегированному каналу и обслуживает SMB. Физические порты коммутатора на схеме не детализированы.
 
-| Gateway parent | Zones | Function |
-|---|---|---|
-| Access | Wired, Wireless, IoT | Wired clients, shared wireless access and connected devices |
-| Compute | Management, Services, Lab, Development, Infrastructure, Perimeter | Hypervisors, server applications, experiments and edge integrations |
+| Группа | Зона | Префикс | Назначение |
+|---|---|---|---|
+| Access | Wired | /24 | Проводные клиенты, управление AP, файловый сервис |
+| Access | Wireless | /24 | Общая сеть Wi-Fi на двух радиомодулях |
+| Access | IoT | /24 | Отдельная беспроводная сеть устройств |
+| Compute | Management | /24 | Управление гипервизорами и Corosync |
+| Compute | Services | /24 | Контроллеры домена, мониторинг и прикладные ВМ |
+| Compute | Lab | /22 | GitLab и учебная Linux-ВМ |
+| Compute | Development | /23 | Среда разработки |
+| Compute | Infrastructure | /24 | Администрирование сетевых сервисов |
+| Compute | Perimeter | /24 | Интеграция отдельного проекта |
 
-## Address assignment and discovery
+## Подключение ВМ
 
-Unbound is configured on the nine VLANs. Dnsmasq has IPv4 ranges on seven. The gateway holds conditional DNS forwarding entries for the internal AD namespace. The directory controllers publish service records for LDAP, Kerberos and global catalog discovery.
+На HV-A включена фильтрация VLAN на мосту. На HV-B для тегов созданы отдельные мосты. Активные гости используют VLAN. В кластере остались определения двух VXLAN-зон и одной Simple из экспериментов с SDN. [Разбор перехода](../incidents/02-sdn.md)
 
-## Guest networking
+## DNS и выдача адресов
 
-One host uses bridge VLAN filtering and the other exposes per-tag bridges. Running guest attachments reference VLAN tags. The cluster also contains definitions from a previous SDN experiment with two VXLAN zones and one Simple zone. Runtime inspection and the operator account identify VLANs as the current design.
-
-For an application issue, correlate the source NIC, guest tag, bridge, gateway route and service listener. The [SDN case](../incidents/02-sdn.md) demonstrates why a successful ping is only one part of that trace.
+Unbound настроен на девяти VLAN. Dnsmasq обслуживает диапазоны DHCPv4 на семи. Для внутренней зоны AD настроена условная пересылка. Оба контроллера публикуют записи LDAP, Kerberos и Global Catalog.

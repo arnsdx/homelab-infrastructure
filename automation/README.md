@@ -1,18 +1,19 @@
-# Automation and verification
+# Автоматизация и проверка документации
 
-[Overview](../README.md) · [Offline checker](check.py)
+[Обзор](../README.md) · [Безопасность](../security/README.md)
 
-The environment combines PVE scheduling for VM images and directory synchronization, Linux maintenance timers and systemd-managed Compose projects. GitLab CI/CD is a planned learning exercise.
+Планировщик Proxmox запускает задания создания образов ВМ и синхронизации с каталогом. В Linux обслуживание выполняют таймеры systemd и cron. Для двух проектов Docker Compose предусмотрены службы systemd. Изучение GitLab CI/CD входит в планы развития лаборатории.
 
-## Documentation checks
+## Проверка документации
 
-From the repository root, run the standard-library Python checker and inspect the staged diff. It validates links with exact path casing, diagram fences, guest totals and case structure. Use a Mermaid preview for layout.
+В корне репозитория запустите [скрипт проверки](check.py) с Python 3.9 или новее. Он использует стандартную библиотеку и работает без сети. Скрипт проверяет ссылки с учётом регистра, структуру разборов, блоки Mermaid, количество ВМ и возможные конфиденциальные данные.
 
 ```sh
 python automation/check.py
 git diff --cached --check
 gitleaks dir --redact --no-banner .
 gitleaks git --redact --no-banner --log-opts="--all" .
+git fsck --full
 ```
 
-The first Gitleaks command checks the working tree. The second requires a commit and scans history. Review findings and the actual diff before sharing.
+Перед коммитом проверьте содержимое изменений и рабочий каталог. После коммита просканируйте всю историю. Отдельно проверьте подписи и расположение элементов на схемах, авторство коммитов и текст на наличие сведений, по которым можно опознать инфраструктуру.

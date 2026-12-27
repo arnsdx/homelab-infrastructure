@@ -1,17 +1,17 @@
-# 05 · Directory replication and DNS
+# 05 · Репликация Active Directory и DNS
 
-[Atlas](README.md) · [Engineering notes](../identity/README.md)
+[Все схемы](README.md) · [Подробное описание](../identity/README.md)
 
 ```mermaid
 flowchart TB
-  D["One forest and domain"] --- S["Single AD site"]
+  D["Один лес и домен"] --- S["Один сайт AD"]
   S --- A["DC-A · Server 2022 · DNS · GC"]
   S --- B["DC-B · Server 2025 · DNS · GC"]
-  A <-->|Five naming contexts| B
-  A -->|Forwarding| E["Gateway DNS"]
-  B -->|Forwarding| E
-  C["Clients"] -->|DNS| E
-  P["Proxmox"] -->|AD realm| D
+  A <-->|Пять разделов каталога| B
+  A -->|Пересылка| E["DNS шлюза"]
+  B -->|Пересылка| E
+  C["Клиенты"] -->|DNS| E
+  P["Proxmox"] -->|Вход через AD| D
 ```
 
-Directory replication, client DNS and the PVE realm represent separate dependencies.
+Репликация между контроллерами, разрешение имён клиентов и вход в PVE через AD показаны как отдельные зависимости.

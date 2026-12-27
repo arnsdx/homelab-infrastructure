@@ -1,20 +1,20 @@
-# Directory services and DNS
+# Active Directory и DNS
 
-[Identity diagram](../diagrams/05-identity.md) · [Replacement case](../incidents/01-directory.md)
+[Схема](../diagrams/05-identity.md) · [Замена КД](../incidents/01-directory.md)
 
-The lab uses one forest, one domain and one site. Domain and forest functional levels are Windows Server 2016. The two DCs run Windows Server 2022 and 2025. Both provide DNS, Kerberos and global catalog. Directory and forest locator zones are AD-integrated with secure dynamic updates.
+Один лес, один домен и один сайт. Функциональный уровень леса и домена — Windows Server 2016. Контроллеры работают на Windows Server 2022 Datacenter и 2025 Standard. Оба обслуживают DNS, Kerberos и Global Catalog. Для доменной зоны и зоны обнаружения леса включены защищённые динамические обновления.
 
-## Controller replacement checks
+## Проверка после замены контроллера
 
-1. Correlate computer objects, DNS records and guest adapter identity to distinguish the replacement machine from an earlier VM label.
-2. Check all five FSMO role assignments and GC status independently of guest OS version.
-3. Compare inbound replication results in both directions for domain, configuration, schema, DomainDnsZones and ForestDnsZones.
-4. Normalize timestamps to UTC before comparing partners. Resolve LDAP, Kerberos and GC service records from a directory DNS server.
+1. Сверить объект компьютера, DNS и действующий сетевой адаптер с конфигурацией ВМ. Так удалось подтвердить, что DC-A работает на HV-A, а DC-B — на HV-B.
+2. Проверить владельцев пяти ролей FSMO и наличие глобального каталога независимо от версии ОС.
+3. Сравнить входящие результаты в обоих направлениях для домена, схемы, конфигурации, DomainDnsZones и ForestDnsZones.
+4. Привести время к UTC. Запросить SRV-записи LDAP, Kerberos и GC через DNS каталога.
 
-At inventory time the last inbound attempts succeeded for all five contexts on both DCs. The directory published both controllers for the three discovery queries.
+Последние входящие попытки по всем пяти разделам завершились успешно с обеих сторон. В ответах на все три запроса обнаружения присутствовали оба КД.
 
-## Group Policy
+## Групповые политики и интеграция
 
-The inventory returned 11 OUs and seven GPOs. Domain defaults, controller defaults and audit settings, general and server baselines and remote desktop policies were identified by names and direct links. Effective settings depend on inheritance and filtering. Policy names alone do not prove application.
+Найдено 11 OU и семь GPO. По именам и связям выделены политики домена, базовые параметры контроллеров и аудита, общие и серверные настройки, а также политики удалённых рабочих столов. Для проверки фактического применения нужны сведения о наследовании, фильтрации и результирующей политике.
 
-The PVE AD realm and scheduled synchronization demonstrate directory integration. Enrollment records reference a certificate services host. The public review stops at registration evidence.
+В PVE настроены область AD и синхронизация по расписанию. Записи регистрации служб сертификации в каталоге указывают на один сервер. Наличие регистрации само по себе не подтверждает выдачу сертификатов.

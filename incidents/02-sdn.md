@@ -1,43 +1,43 @@
-# Application reachability during an SDN transition
+# Доступность сервисов после изменения SDN
 
-[Case index](README.md) · [Engineering context](../network/README.md)
+[Все разборы](README.md) · [Данные инвентаризации](../network/README.md)
 
-## Problem
+## Описание проблемы
 
-A Proxmox upgrade coincided with inconsistent SDN application across nodes.
+При обновлении Proxmox VE с 8.4.11 до 9.0.6 возникли трудности с применением конфигурации SDN на разных узлах.
 
-## Symptoms
+## Симптомы
 
-ICMP worked while selected applications were unreachable.
+На отдельных направлениях ICMP проходил, но подключиться к нужным приложениям не удавалось. Точные ответы протоколов не сохранились.
 
-## Impact
+## Влияние
 
-Reachability depended on the service and path under test.
+Пострадала доступность части сервисов. Длительность и количество затронутых ВМ неизвестны.
 
-## Diagnostics
+## Диагностика
 
-Compare cluster definitions, node-local links, guest attachments and listener state. Track the application protocol separately from ICMP.
+Владелец сравнивал применение SDN и связность по ICMP. Позднее при инвентаризации определения кластера сопоставлены с мостами, интерфейсами VXLAN, тегами и фактическими подключениями работающих ВМ.
 
-## Hypotheses
+## Гипотезы
 
-MTU, applied network state and policy were plausible candidates. No historical trace isolated one of them.
+Возможны различия применённой конфигурации, MTU, правил фильтрации или состояния прикладных служб. Доказательств для выбора одной причины нет.
 
-## Established facts
+## Установленные факты
 
-The lab explored VXLAN and Simple zones. Current guest attachments use VLAN-tagged bridges.
+В лаборатории изучались зоны VXLAN и Simple. Работающие ВМ сейчас подключены через VLAN.
 
-## Resolution
+## Решение
 
-The operator chose VLANs for active workloads. This design decision does not establish the original cause.
+Точная последовательность восстановления или отката неизвестна. Позднее владелец выбрал VLAN для рабочих нагрузок.
 
-## Last known state
+## Итоговое состояние
 
-The guest inventory and node bridge views agree on tagged attachments for running VMs.
+Конфигурации виртуальных интерфейсов работающих ВМ согласуются с использованием VLAN. Для действующих задач этой схемы достаточно.
 
-## Lesson
+## Уроки
 
-A declared VNet and a service response are evidence from different layers.
+Применение настроек кластера, наличие интерфейсов и ответ приложения требуют отдельных проверок.
 
-## Prevention
+## Профилактика
 
-Capture interface state and a small set of expected service responses before and after maintenance.
+Перед изменениями зафиксировать состояние интерфейсов на каждом узле и ожидаемые ответы контрольных сервисов. После обслуживания повторить проверку по тем же направлениям. Заранее определить условия отката.

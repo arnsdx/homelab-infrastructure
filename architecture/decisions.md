@@ -1,35 +1,35 @@
-# Architecture decision records
+# Архитектурные решения
 
-[Architecture](README.md) · [Next experiments](../roadmap.md)
+[Архитектура](README.md) · [Планы](../roadmap.md)
 
-These are retrospective assessments of implemented choices. The first two include operator-confirmed intent. Alternatives and follow-up checks describe engineering trade-offs.
+Решения описаны по результатам инвентаризации. Владелец подтвердил причины выбора схемы размещения ВМ и VLAN. Альтернативы и последствия оценены при подготовке документации.
 
-## ADR 01 · Assign workloads by resource profile
+## ADR 01 · Распределение ВМ по профилю нагрузки
 
-**Decision.** Manage two hosts with PVE and Corosync. Use the smaller system for lighter services and the larger for memory-intensive labs. Place one DC on each host.
+**Задача.** Управлять разными по мощности узлами в одном кластере. На HV-A размещены лёгкие нагрузки, для которых важна надёжность, на HV-B — требовательные к памяти и CPU. На каждом узле работает по одному КД.
 
-**Trade-off.** A shared inventory simplifies operations compared with separate hosts. Resource-aware placement adds a planning step to migrations. A simulator can exceed the smaller host's physical memory by itself. Verify guest requirements, storage access, administrative paths and quorum before planned maintenance.
+**Последствия.** Общий реестр и централизованная конфигурация упрощают обслуживание. Независимые гипервизоры сняли бы зависимость управления от кворума, но потребовали бы раздельной настройки. При миграции нужно проверить доступ к дискам и ресурсам. Одному симулятору выделено больше памяти, чем физически доступно на HV-A.
 
-## ADR 02 · Use VLANs for the active network
+## ADR 02 · Маршрутизация VLAN через OPNsense
 
-**Decision.** Route separate wireless, service, management and practice networks through OPNsense. Tagged uplinks carry multiple segments.
+**Задача.** Разделить клиентские, служебные и учебные сети при ограниченном количестве физических портов. Транки передают трафик девяти VLAN к шлюзу.
 
-**Trade-off.** Dedicated ports would simplify tracing at the expense of port count. VXLAN was explored for overlays. VLANs meet the current scope with fewer encapsulation and MTU dependencies. Review policy at each trust boundary and validate the application protocol after a network change.
+**Последствия.** Отдельные порты упростили бы трассировку кабелей. VXLAN потребовал бы дополнительных проверок MTU и состояния туннелей. VLAN покрывают текущие задачи. При изменениях нужно сверять [порядок правил](../network/firewall.md) и результат обращения к приложению.
 
-## ADR 03 · Integrate DNS with the directory
+## ADR 03 · Интеграция DNS с AD
 
-**Decision.** Both controllers run AD-integrated DNS and the global catalog. The domain and locator zones use secure dynamic updates.
+**Задача.** Публиковать службы каталога на двух КД одного сайта. Оба КД обслуживают DNS и глобальный каталог. Доменные зоны используют защищённое динамическое обновление.
 
-**Trade-off.** This distributes discovery records through existing directory replication. Separate authoritative servers would require a distinct update and delegation model. Check locator records, time and every replicated naming context after controller changes.
+**Последствия.** Записи обнаружения распространяются через репликацию AD. Отдельные авторитетные серверы потребовали бы своей схемы обновлений и делегирования. После изменений проверяются время, SRV-записи и все разделы каталога.
 
-## ADR 04 · Split system and application data
+## ADR 04 · Раздельные диски ОС и данных
 
-**Decision.** Give the monitoring guest an independent database mount. Boot storage uses NVMe LVM. Its data disk uses an MD-backed directory.
+**Задача.** Дать PostgreSQL собственную точку монтирования. Системный диск Monitor размещён на NVMe с LVM, данные — в каталоге на Linux MD.
 
-**Trade-off.** Capacity can grow per volume. A single disk would have fewer mount dependencies. Both volumes must be accounted for during migration and recovery. Verify application reads after the database mount is available.
+**Последствия.** Тома можно расширять отдельно. У единственного диска меньше зависимостей при загрузке. В выбранной схеме перед восстановлением нужно проверить оба диска, монтирование и чтение данных приложением.
 
-## ADR 05 · Co-locate the monitoring stack
+## ADR 05 · Централизованный мониторинг
 
-**Decision.** Keep Zabbix, PHP-FPM, nginx, Bridge Adapter and PostgreSQL on one VM. Use endpoint agents and evaluate SNMP for array discovery.
+**Задача.** Разместить Zabbix, nginx, PHP-FPM, Bridge Adapter и PostgreSQL на одной ВМ. На конечных узлах используются агенты. Для массивов подготовлено обнаружение через SNMP.
 
-**Trade-off.** Local sockets and loopback connections reduce the number of network dependencies. A separate database would allow independent resource allocation. Track database growth and collection freshness separately from the web process.
+**Последствия.** Локальные сокеты и loopback сокращают путь к базе. Отдельный сервер БД позволил бы независимо распределять ресурсы. Рост данных и свежесть метрик стоит оценивать отдельно от состояния веб-интерфейса.

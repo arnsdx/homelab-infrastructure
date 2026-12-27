@@ -1,45 +1,43 @@
-# A migrated SCSI disk was missing from boot order
+# Загрузка Linux после переноса разделов на отдельные диски
 
-[Case index](README.md) · [Current evidence](../compute/README.md)
+[Все разборы](README.md) · [Данные инвентаризации](../compute/README.md)
 
-**Operator-confirmed resolution**
+## Описание проблемы
 
-## Problem
+После распределения разделов Linux по виртуальным дискам система не смогла штатно загрузиться.
 
-A Linux system was split across virtual disks. The guest could not boot correctly after migration.
+## Симптомы
 
-## Symptoms
+При запуске ВМ возникли проблемы с загрузкой. Потребовалось проверить сочетание прошивки, разметки GPT и расположения GRUB.
 
-Firmware, GPT layout, GRUB recovery and disk ordering were investigated during boot failure.
+## Влияние
 
-## Impact
+До восстановления загрузки гостевая система была недоступна для обычной работы. Продолжительность простоя неизвестна.
 
-The migrating guest could not return to normal use until its boot path was restored. Exact downtime and guest identity are unknown.
+## Диагностика
 
-## Diagnostics
+Владелец исследовал разметку и восстановление GRUB, затем сверил подключённые диски со списком устройств, доступных прошивке при старте.
 
-The operator examined bootloader recovery and partitioning, then checked which devices the VM firmware was allowed to try.
+## Гипотезы
 
-## Hypotheses
+Рассматривались размещение загрузчика и совместимость с режимом BIOS или UEFI. По одной разметке GPT нельзя определить режим загрузки.
 
-Bootloader placement and firmware compatibility were considered. GPT alone does not determine the selected firmware.
+## Установленные факты
 
-## Established facts
+Владелец подтвердил, что требуемый диск SCSI был подключён к ВМ, но отсутствовал в порядке загрузки. Исходная конфигурация ВМ не сохранилась в материалах разбора.
 
-The operator identified the missing SCSI disk in the VM boot order. No original VM configuration or boot transcript was supplied.
+## Решение
 
-## Resolution
+Диск SCSI включили в порядок загрузки. Сведения о промежуточных командах восстановления GRUB отсутствуют.
 
-The operator corrected the boot selection and completed the migration. Intermediate bootloader commands are deliberately omitted.
+## Итоговое состояние
 
-## Last known state
+По подтверждению владельца миграция завершена. Какая из современных ВМ соответствует той системе, достоверно неизвестно.
 
-Migration completed according to the operator. Current split-disk guests were not assumed to be the original system.
+## Уроки
 
-## Lesson
+Проверку стоит начинать с того, какие устройства может выбрать прошивка. Даже исправная файловая система недоступна загрузчику, если прошивка пропускает нужный диск при старте.
 
-An attached virtual disk and an eligible firmware boot device are different facts. A correct filesystem can still be unreachable at boot.
+## Профилактика
 
-## Prevention
-
-Record controller, firmware, boot entries, partition roles and mount dependencies before moving data. Validate a cold boot and application reads in an approved test window.
+До переноса записать тип контроллера, режим прошивки, порядок загрузки, назначение разделов и зависимости монтирования. В согласованное окно проверить холодный старт и чтение данных приложением.

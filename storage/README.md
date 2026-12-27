@@ -1,19 +1,17 @@
-# Storage by workload
+# Хранение данных
 
-[Storage diagram](../diagrams/06-storage.md) · [Recovery workflow](../disaster-recovery/README.md)
+[Карта дисков](../diagrams/06-storage.md) · [Резервирование](../disaster-recovery/README.md)
 
-| Layer | Implementation | Use |
+| Уровень | Технология | Назначение |
 |---|---|---|
-| Host system | SATA SSD, LVM and ext4 | Hypervisor OS |
-| Guest blocks | LVM-thin and conventional NVMe LVM | Virtual system disks |
-| Guest files | Linux MD RAID10 with ext4 | Directory-backed guest images and data disks |
-| Archive files | Linux MD RAID1 with ext4 | Scheduled VM images |
-| Shared installation media | OpenWrt SMB and PVE CIFS mounts | Installation images |
+| Системные тома | SATA SSD, LVM и ext4 | Гипервизоры |
+| Блочные устройства ВМ | LVM-thin и классический LVM на NVMe | Системные диски гостей |
+| Файлы ВМ | Linux MD RAID10 и ext4 | Диски и данные приложений |
+| Архивы | Linux MD RAID1 и ext4 | Резервные копии ВМ |
+| Установочные образы | SMB на OpenWrt, CIFS на PVE | ISO для обоих узлов |
 
-## Tracing a PostgreSQL write
+## Путь записи PostgreSQL
 
-The monitoring service uses a local PostgreSQL 17 cluster. Its data directory resolves to a dedicated ext4 mount. The guest sees a second virtual disk and PVE places it on directory storage. Linux MD provides the underlying block device. The guest boots from a separate NVMe-backed volume.
+Каталог данных PostgreSQL 17 находится на отдельной файловой системе ext4 внутри ВМ Monitor. Гостевая ОС видит второй виртуальный диск. PVE хранит его в каталоге на устройстве Linux MD. Система загружается с отдельного тома NVMe LVM.
 
-This trace informs capacity checks. Free space inside ext4, unallocated LVM extents and thin-pool data usage describe different constraints. I inspect the layer that will actually receive a write and identify all other workloads sharing its backend.
-
-For array observation, compare the configured layout, member state and background work with the filesystem and VM placement. [Array diagnostics](../incidents/04-raid.md)
+Свободное место в ext4, нераспределённая ёмкость группы LVM и заполнение тонкого пула показывают разные ограничения. При планировании роста нужно определить, куда попадёт следующая запись и какие ВМ используют тот же носитель. [Диагностика массива](../incidents/04-raid.md)

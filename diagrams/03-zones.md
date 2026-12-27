@@ -1,18 +1,18 @@
-# 03 · Zone interactions
+# 03 · Взаимодействие сетевых зон
 
-[Atlas](README.md) · [Engineering notes](../network/README.md)
+[Все схемы](README.md) · [Подробное описание](../network/README.md)
 
 ```mermaid
 flowchart LR
-  A["Access VLANs"] --- E["OPNsense"]
-  E --- M["Hypervisor management"]
+  A["Клиентские VLAN"] --- E["OPNsense"]
+  E --- M["Управление гипервизорами"]
   E --- S["Services"]
-  E --- L["Lab and development"]
+  E --- L["Lab и Development"]
   E --- I["Infrastructure"]
   E --- P["Perimeter"]
-  L -->|Directory DNS| D["Domain controllers"]
+  L -->|DNS домена из Lab| D["Контроллеры домена"]
   S --- D
-  S -->|Selected monitoring flows| M
+  S -->|Отдельные проверки мониторинга| M
 ```
 
-Lines show routed adjacency. Arrows are selected policy examples. This view does not specify complete permissions.
+Линии обозначают подключение к маршрутизатору. Стрелками показаны примеры разрешённых направлений из политики IPv4. Полный набор разрешений здесь не приводится.

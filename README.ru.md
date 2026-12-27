@@ -1,6 +1,6 @@
 # Инфраструктура HomeLab
 
-[English](README.md) · [Топология](diagrams/01-overview.md) · [Реестр](inventory/README.md) · [Инженерные разборы](incidents/README.md)
+[English](README.en.md) · [Топология](diagrams/01-overview.md) · [Реестр](inventory/README.md) · [Инженерные разборы](incidents/README.md)
 
 В домашней лаборатории я отрабатываю эксплуатацию сервисов Windows и Linux в сегментированной сети. Документация показывает, как размещены нагрузки, от чего зависят приложения и как я проверяю результат изменений.
 
@@ -13,7 +13,7 @@
 | Каталог | Windows Server 2022 и 2025, AD DS, DNS, Kerberos, групповые политики |
 | Данные | Linux MD, LVM, ext4, SMB, PostgreSQL и Redis |
 | Приложения | Debian 13, Ubuntu 24.04, GitLab CE, Docker Compose, nginx |
-| Эксплуатация | Zabbix 8, Agent 2, разработка обнаружения через SNMP, резервирование ВМ по расписанию |
+| Эксплуатация | Zabbix 8, Agent 2, автоматическое обнаружение массивов в шаблоне SNMP, резервное копирование ВМ по расписанию |
 
 ## Инженерные задачи
 
@@ -21,7 +21,7 @@
 - **[Миграция Linux](incidents/03-boot.md).** Диагностика загрузки после переноса разделов. Миграция завершена после включения диска SCSI в порядок загрузки.
 - **[Переход от экспериментов с SDN к VLAN](incidents/02-sdn.md).** Сопоставление конфигурации кластера, сетевых мостов и действующих подключений ВМ.
 
-## Разделы на английском языке
+## Документация
 
 - [Архитектура](architecture/README.md) · [Пять ADR](architecture/decisions.md) · [Девять схем](diagrams/README.md)
 - [Вычисления](compute/README.md) · [Сеть](network/README.md) · [Фильтрация](network/firewall.md) · [Хранилища](storage/README.md)

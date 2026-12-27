@@ -1,35 +1,33 @@
-# Asset register and evidence
+# Реестр оборудования и виртуальных машин
 
-[Project overview](../README.md) · [Compute](../compute/README.md) · [Applications](../services/README.md)
+[Обзор](../README.md) · [Виртуализация](../compute/README.md) · [Сервисы](../services/README.md)
 
-The December 2026 inventory used existing management sessions and read-only views. The operator supplied the core switch model, placement rationale and history of experiments. Historical incidents are identified separately. Proposed tests appear in the [roadmap](../roadmap.md).
+Срез от 27 декабря 2026 года. Ресурсы и состав ВМ проверены через PVE. Для гостевых ОС использовались SSH, PowerShell и QEMU Guest Agent. Модель ядра сети и назначение узлов уточнил владелец. Названия ВМ служат подсказкой для определения роли. Работа приложения требует отдельного подтверждения.
 
-| Role | Hardware or platform | Evidence |
+| Обозначение | Платформа | Назначение |
 |---|---|---|
-| HV-A | Core i5, 4 logical CPUs, about 16 GiB visible RAM | PVE and Linux inventory |
-| HV-B | Two Xeon E5 processors, 56 logical CPUs, about 94 GiB visible RAM | PVE and Linux inventory |
-| EDGE | Intel platform, OPNsense | Interface, route and service views |
-| CORE | Allied Telesis AR-G580 | Operator and earlier documentation |
-| AP | ASUS RT-AX53U, MediaTek MT7621 | OpenWrt board, bridge and process inventory |
+| HV-A | Core i5-3210M, 4 логических CPU, 15 901 МиБ | Узел лёгких нагрузок |
+| HV-B | Два Xeon E5-2680 v4, 56 логических CPU, 96 416 МиБ | Ресурсоёмкие задачи |
+| EDGE | Intel Pentium J3710, 4 CPU, около 7,9 ГиБ | Шлюз OPNsense |
+| CORE | Allied Telesis AR-G580 | Ядро сети |
+| AP | ASUS RT-AX53U, MediaTek MT7621 | OpenWrt, Wi-Fi и SMB |
 
-## Guest accounting
+В реестре 25 объектов QEMU. Остановленные ВМ и шаблоны учитываются раздельно. LXC на обоих узлах при проверке отсутствовали.
 
-| Host | Running | Stopped | Templates | Running vCPU | Configured RAM in GiB |
+| Узел | Запущено | Остановлено | Шаблоны | vCPU | ОЗУ, ГиБ |
 |---|---:|---:|---:|---:|---:|
 | HV-A | 3 | 1 | 2 | 10 | 11 |
 | HV-B | 11 | 7 | 1 | 64 | 85 |
 
-The cluster held 25 QEMU objects. Counts separate ordinary stopped guests and templates. CPU and memory figures are allocations for running guests.
-
-| Running group | Count | Evidence boundary |
+| Группа ВМ | Работает | Чем подтверждено |
 |---|---:|---|
-| Domain controllers | 2 | Guest OS, directory records and virtual adapter correlation |
-| Monitoring | 1 | Running services, packages and database mount |
-| Container host | 1 | Engine, Compose inventory and system services |
-| GitLab and runner VM | 2 | GitLab services confirmed, runner role based on VM label |
-| Remote desktop roles | 3 | Two broker labels and one session host label |
-| Certificate services | 1 | Enrollment records and VM label |
-| Linux practice and network simulation | 2 | Linux OS check and simulation guest label |
-| Network integration | 2 | Dual-interface guest and a separate perimeter workload |
+| Контроллеры домена | 2 | Гостевые ОС, каталог и сетевые адаптеры |
+| Мониторинг | 1 | Службы, пакеты и том PostgreSQL |
+| Docker | 1 | Движок, проекты Compose и службы |
+| GitLab и Runner | 2 | Службы GitLab, у Runner подтверждена ОС |
+| Удалённые рабочие столы | 3 | Метки двух брокеров и узла сеансов |
+| Службы сертификации | 1 | Записи регистрации в AD и метка ВМ |
+| Linux и симулятор | 2 | Проверка ОС Linux и название ВМ симулятора |
+| Сетевые интеграции | 2 | ВМ с двумя интерфейсами и нагрузка в периметре |
 
-The operator keeps Jenkins and Kubernetes practice guests stopped until needed. Their labels do not establish active deployment. No LXC guest was listed.
+Jenkins и Kubernetes оставлены выключенными до следующей учебной задачи.

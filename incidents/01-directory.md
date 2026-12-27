@@ -1,43 +1,43 @@
-# Validating a controller replacement
+# Замена контроллера домена и проверка репликации
 
-[Case index](README.md) · [Engineering context](../identity/README.md)
+[Все разборы](README.md) · [Данные инвентаризации](../identity/README.md)
 
-## Problem
+## Описание проблемы
 
-Replication results differed across naming contexts during an earlier controller transition.
+При замене контроллера результаты репликации отличались между разделами каталога.
 
-## Symptoms
+## Симптомы
 
-Some partitions reported success while others reported errors. DNS diagnostics were inconsistent with the individual names tested.
+Часть разделов реплицировалась успешно. Диагностика сообщала об ошибках DNS, хотя проверяемые имена разрешались.
 
-## Impact
+## Влияние
 
-A single partner summary could conceal different replication outcomes.
+Копии каталога могли разойтись. Данных о конкретных устаревших объектах или сбоях входа нет.
 
-## Diagnostics
+## Диагностика
 
-Compare partner metadata and per-context inbound results. Check DNS service records separately and normalize partner timestamps to UTC.
+При разборе сравнивались результаты по разделам и разрешение имён. Во время инвентаризации проверены оба направления входящей репликации, записи SRV и время событий в UTC.
 
-## Hypotheses
+## Гипотезы
 
-Service discovery, transport and time were considered. The original cause was not established.
+Для дальнейшей проверки важны обнаружение партнёра через DNS, сетевой транспорт и согласованность времени. Первопричина исходного сбоя неизвестна.
 
-## Established facts
+## Установленные факты
 
-The replacement controller runs Windows Server 2025. Directory records, guest identity and virtual NIC matching agreed.
+Версия Windows Server 2025 у нового контроллера подтверждена сопоставлением сведений каталога, гостевой ОС и сетевого интерфейса ВМ.
 
-## Resolution
+## Решение
 
-The operator retired the affected controller and deployed the replacement.
+Владелец вывел проблемный контроллер из эксплуатации и развернул новый на Windows Server 2025. Подробная последовательность вывода не сохранилась.
 
-## Last known state
+## Итоговое состояние
 
-Both partners reported successful last inbound attempts on all five naming contexts at the December inventory.
+На обоих контроллерах последняя попытка входящей репликации каждого из пяти разделов завершилась успешно.
 
-## Lesson
+## Уроки
 
-A successful lookup of one name answers a narrower question than partner discovery and replication.
+Успешный ответ на один запрос DNS оставляет открытыми вопросы выбора партнёра и репликации отдельных разделов.
 
-## Prevention
+## Профилактика
 
-Retain both the result code and age of the last success for each direction and partition.
+Отслеживать давность последнего успеха и число ошибок для каждой пары «направление — раздел». Сохранять время событий в UTC и результаты проверки SRV.

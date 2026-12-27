@@ -1,43 +1,43 @@
-# Investigating mobile authorization
+# Нестабильная авторизация в Zabbix Mobile
 
-[Case index](README.md) · [Engineering context](../observability/README.md)
+[Все разборы](README.md) · [Данные инвентаризации](../observability/README.md)
 
-## Problem
+## Описание проблемы
 
-Mobile authorization was intermittent following a Zabbix version transition.
+После перехода на Zabbix 8.0 LTS мобильный клиент периодически не мог авторизоваться.
 
-## Symptoms
+## Симптомы
 
-Reported outcomes included `INVALID_ARGUMENT` and `ZBXAPI_VALIDATE_FAILED`.
+По данным владельца встречались ответы `INVALID_ARGUMENT`, `Not authorized` и `ZBXAPI_VALIDATE_FAILED`.
 
-## Impact
+## Влияние
 
-Some mobile sign-in attempts failed. The evidence did not quantify notification delivery.
+Часть попыток входа завершалась ошибкой. Влияние на сбор метрик и получение уведомлений не установлено.
 
-## Diagnostics
+## Диагностика
 
-Compare adapter configuration, API validation, request proof handling and connection conditions across attempts.
+Владелец исследовал настройки Bridge Adapter, ответы API, проверку DPoP, обработку токенов и условия сетевого подключения. Чувствительные заголовки и тела запросов исключены.
 
-## Hypotheses
+## Гипотезы
 
-Request validation, timing and intermediary behavior were considered independently.
+Возможны ошибки проверки запроса, состояния авторизации, синхронизации времени и обработки запроса посредниками. Ни одна причина не доказана.
 
-## Established facts
+## Установленные факты
 
-The Zabbix server and Bridge Adapter were observed running. Service status alone cannot validate a mobile session.
+При инвентаризации сервер и Bridge Adapter были запущены. Состояние процесса не подтверждает успешный вход клиента.
 
-## Resolution
+## Решение
 
-The historical account did not establish a reproducible corrective change.
+В материалах нет воспроизводимого исправления или подтверждённого изменения конфигурации.
 
-## Last known state
+## Итоговое состояние
 
-The case records diagnostic scope. No mobile authorization test was performed during inventory.
+При инвентаризации проверено состояние службы адаптера. Вход на телефоне, продление сеанса и получение push-уведомлений не тестировались.
 
-## Lesson
+## Уроки
 
-Login, renewal and notification receipt require separate observations.
+Проверку TLS, авторизацию через API и доставку сообщения до клиента следует оценивать по отдельности.
 
-## Prevention
+## Профилактика
 
-Correlate timestamps and error categories while excluding credentials and sensitive request headers.
+Сопоставлять время попыток и обезличенные категории ошибок. Контролировать синхронизацию часов и сроки сертификатов. При тестировании отдельно проверять вход, продление сеанса и получение уведомления.

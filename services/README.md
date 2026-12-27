@@ -1,17 +1,17 @@
-# Linux and application services
+# Linux и прикладные сервисы
 
-[Dependencies](../diagrams/08-services.md) · [Guest inventory](../inventory/README.md)
+[Зависимости](../diagrams/08-services.md) · [Реестр](../inventory/README.md)
 
-| Workload | Platform | Direct evidence |
+| ВМ | Платформа | Подтверждённые компоненты |
 |---|---|---|
-| Monitor | Debian 13 | Zabbix Server, nginx, PHP-FPM, PostgreSQL, SNMP and Bridge Adapter |
-| Containers | Debian 13 | Docker CE, containerd, overlayfs, two Compose projects and two running containers |
-| GitLab | Ubuntu 24.04 LTS | GitLab CE, Gitaly, Workhorse, nginx, PostgreSQL and Redis processes |
-| Linux lab and Jump | Debian 13 | SSH, cron, QEMU guest agent and ext4 roots |
-| Runner VM | Debian 13 | OS identified via QEMU guest agent. CI enrollment is outside the inventory |
+| Monitor | Debian 13 | Zabbix Server, nginx, PHP-FPM, SNMP, PostgreSQL, Bridge Adapter |
+| Containers | Debian 13 | Docker CE, containerd, overlayfs, два проекта Compose и два работающих контейнера |
+| GitLab | Ubuntu 24.04 LTS | GitLab CE, Gitaly, Workhorse, nginx, PostgreSQL и Redis |
+| Linux lab и Jump | Debian 13 | SSH, cron, QEMU Guest Agent и корневые системы ext4 |
+| Runner | Debian 13 | Версия ОС через Guest Agent. Регистрация исполнителя CI не проверялась |
 
-## Application and data placement
+## Размещение приложений и данных
 
-Two guests illustrate why device count alone cannot describe persistence. On Monitor, the PostgreSQL data directory resolves to a separate filesystem. On GitLab, the additional mount contains the software installation while the application data path resolves to the root filesystem. A recovery plan has to follow each actual data path.
+На Monitor каталог PostgreSQL находится на отдельном разделе. У GitLab отдельный диск смонтирован в `/opt/gitlab`, тогда как `/var/opt/gitlab` относится к корневой системе. Число дисков не показывает, где хранятся изменяемые данные. Перед восстановлением нужно проверить реальные пути приложений.
 
-The container host combines Docker Compose with systemd project units. Linux maintenance observations include periodic APT, trim and log rotation timers. A timer listing establishes scheduling. Completion requires an independent job result.
+На контейнерном узле используются Compose и службы systemd для проектов. На проверенных по SSH гостях видны таймеры APT, очистки дисков и ротации журналов. Расписание и результат последнего запуска проверяются отдельно.

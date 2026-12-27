@@ -1,19 +1,26 @@
-# Compute and boot paths
+# Вычислительные ресурсы и загрузка ВМ
 
-[Cluster view](../diagrams/04-compute.md) · [Asset register](../inventory/README.md)
+[Схема кластера](../diagrams/04-compute.md) · [Инвентаризация](../inventory/README.md)
 
-Both PVE 9 hosts run Debian 13. Corosync uses knet on Management. The cluster reported quorum during inventory. Its shared configuration includes local and directory-backed authentication realms. A scheduled realm synchronization task is enabled.
+Два узла Proxmox VE 9 на Debian 13 объединены в кластер. Corosync использует knet и сеть Management. Во время проверки кластер имел кворум. Доступны локальные области аутентификации PVE и PAM, а также AD. Для каталога настроена синхронизация по расписанию.
 
-## Placement
+## Размещение
 
-HV-A runs a domain controller, a broker-labelled VM and the container host. HV-B carries the larger workloads, including the network simulator with 32 GiB of configured memory and GitLab with 16 GiB. VM size, data placement and network attachment are the first inputs to a migration review.
+На HV-A размещены контроллер домена, ВМ с меткой брокера подключений и контейнерный узел. HV-B обслуживает в том числе сетевой симулятор с 32 ГиБ и GitLab с 16 ГиБ ОЗУ. Для решения о переносе ВМ учитываются объём памяти, расположение дисков и подключение к сети.
 
-## Boot contract
+| Узел | Работают / остановлены / шаблоны | Выделено работающим ВМ | Подключение |
+|---|---|---|---|
+| HV-A | 3 / 1 / 2 | 10 vCPU, 11 ГиБ | Мост с фильтрацией VLAN |
+| HV-B | 11 / 7 / 1 | 64 vCPU, 85 ГиБ | Отдельные мосты для тегов VLAN |
 
-| Example | Firmware or device observation | Check during migration |
+Число vCPU рассчитано по числу сокетов и ядер. Объём выделенной памяти не показывает фактическую загрузку узла.
+
+## Как проверять загрузку
+
+| Пример | Наблюдение | Проверка после переноса |
 |---|---|---|
-| Broker-A | OVMF, first disk on SCSI | Include firmware state and verify boot order |
-| Broker-B and Sessions | IDE first despite a configured SCSI controller | Identify the actual operating system disk |
-| Monitor | SCSI system and data disks on separate backends | Verify boot first, then the database mount |
+| Broker-A | OVMF, первый диск на SCSI | Состояние прошивки и порядок загрузки |
+| Broker-B и Sessions | Первым выбран IDE при наличии контроллера SCSI | Какой диск содержит ОС |
+| Monitor | Диски SCSI в разных хранилищах | Загрузка ОС и монтирование тома базы данных |
 
-VirtIO SCSI single is common. A template also declares PVSCSI. A controller type alone cannot identify the device selected by firmware. [Boot-order incident](../incidents/03-boot.md)
+Распространённый контроллер — VirtIO SCSI single. В одном шаблоне указан PVSCSI. Тип контроллера сам по себе не определяет, какой диск попробует загрузить прошивка. [Пример диагностики](../incidents/03-boot.md)

@@ -1,14 +1,14 @@
-# 09 · Backup scope and recovery boundary
+# 09 · Резервное копирование и восстановление
 
-[Atlas](README.md) · [Engineering notes](../disaster-recovery/README.md)
+[Все схемы](README.md) · [Подробное описание](../disaster-recovery/README.md)
 
 ```mermaid
 flowchart LR
-  V["Selected guests"] --> J["Scheduled vzdump"]
-  J --> A["VM archives"]
-  A -.-> T["Proposed isolated restore"]
-  T -.-> B["Check boot and mounts"]
-  B -.-> C["Verify application data"]
+  V["Выбранные ВМ"] --> J["vzdump по расписанию"]
+  J --> A["Архивы ВМ"]
+  A -.-> T["План · изолированное восстановление"]
+  T -.-> B["Проверка загрузки и монтирования"]
+  B -.-> C["Проверка данных приложения"]
 ```
 
-Solid arrows show configured image creation. Dotted arrows show proposed acceptance tests.
+Сплошные стрелки показывают настроенный процесс создания образов ВМ. Пунктиром обозначены предлагаемые проверки восстановления.

@@ -1,33 +1,31 @@
-# HomeLab infrastructure
+# Инфраструктура HomeLab
 
-[Русская версия](README.ru.md) · [Topology](diagrams/01-overview.md) · [Asset register](inventory/README.md) · [Case studies](incidents/README.md)
+[English](README.en.md) · [Топология](diagrams/01-overview.md) · [Реестр](inventory/README.md) · [Инженерные разборы](incidents/README.md)
 
-I run a home lab to practice operating Windows and Linux services across a routed network. This portfolio follows three engineering questions. Where does a workload run? Which services does it depend on? What evidence shows that a change worked?
+В домашней лаборатории я отрабатываю эксплуатацию сервисов Windows и Linux в сегментированной сети. Документация показывает, как размещены нагрузки, от чего зависят приложения и как я проверяю результат изменений.
 
-**December 2026 snapshot** · Two Proxmox VE hosts · 14 running VMs · Nine routed VLANs · Two domain controllers
+**Декабрь 2026 года** · Два узла Proxmox VE · 14 работающих ВМ · Девять маршрутизируемых VLAN · Два контроллера домена
 
-| Area | Implementation |
+| Область | Реализация |
 |---|---|
-| Compute | Proxmox VE 9, Corosync, QEMU, 60 logical CPUs and about 110 GiB visible RAM |
-| Network | Allied Telesis core, OPNsense routing and firewall, OpenWrt wireless access |
-| Identity | Windows Server 2022 and 2025, AD DS, DNS, Kerberos, Group Policy |
-| Data | Linux MD, LVM, ext4, SMB, PostgreSQL and Redis |
-| Applications | Debian 13, Ubuntu 24.04, GitLab CE, Docker Compose, nginx |
-| Operations | Zabbix 8, Agent 2, SNMP discovery work and scheduled Proxmox VM backups |
+| Виртуализация | Proxmox VE 9, Corosync, QEMU, 60 логических процессоров и около 110 ГиБ ОЗУ |
+| Сеть | Ядро Allied Telesis, маршрутизация и фильтрация OPNsense, точка доступа OpenWrt |
+| Каталог | Windows Server 2022 и 2025, AD DS, DNS, Kerberos, групповые политики |
+| Данные | Linux MD, LVM, ext4, SMB, PostgreSQL и Redis |
+| Приложения | Debian 13, Ubuntu 24.04, GitLab CE, Docker Compose, nginx |
+| Эксплуатация | Zabbix 8, Agent 2, автоматическое обнаружение массивов в шаблоне SNMP, резервное копирование ВМ по расписанию |
 
-## Three engineering cases
+## Инженерные задачи
 
-- **[Replacing a domain controller](incidents/01-directory.md).** Checked directory replication in both directions across five naming contexts and correlated guest identity with virtual hardware.
-- **[Migrating a Linux guest](incidents/03-boot.md).** Traced a boot failure through firmware, virtual disk order and GRUB. Adding the missing SCSI boot device completed the migration.
-- **[Moving from SDN experiments to VLANs](incidents/02-sdn.md).** Compared cluster definitions with runtime bridges and actual VM network attachments.
+- **[Замена контроллера домена](incidents/01-directory.md).** Проверка репликации пяти разделов в обоих направлениях и сопоставление гостевых систем с виртуальным оборудованием.
+- **[Миграция Linux](incidents/03-boot.md).** Диагностика загрузки после переноса разделов. Миграция завершена после включения диска SCSI в порядок загрузки.
+- **[Переход от экспериментов с SDN к VLAN](incidents/02-sdn.md).** Сопоставление конфигурации кластера, сетевых мостов и действующих подключений ВМ.
 
-## Explore the design
+## Документация
 
-| Perspective | Read next |
-|---|---|
-| Architecture | [System paths](architecture/README.md) · [Five decision records](architecture/decisions.md) · [Nine diagrams](diagrams/README.md) |
-| Platform | [Compute](compute/README.md) · [Network](network/README.md) · [Firewall methodology](network/firewall.md) · [Storage](storage/README.md) |
-| Services | [Identity](identity/README.md) · [Applications](services/README.md) · [Monitoring](observability/README.md) |
-| Operations | [Recovery](disaster-recovery/README.md) · [Automation](automation/README.md) · [Security](security/README.md) · [Roadmap](roadmap.md) |
+- [Архитектура](architecture/README.md) · [Пять ADR](architecture/decisions.md) · [Девять схем](diagrams/README.md)
+- [Вычисления](compute/README.md) · [Сеть](network/README.md) · [Фильтрация](network/firewall.md) · [Хранилища](storage/README.md)
+- [Каталог](identity/README.md) · [Приложения](services/README.md) · [Мониторинг](observability/README.md)
+- [Восстановление](disaster-recovery/README.md) · [Автоматизация](automation/README.md) · [Безопасность](security/README.md) · [Планы](roadmap.md)
 
-This is a personal learning environment. The public edition uses role aliases and selected examples. Its scope is architecture and engineering practice. Operational status, detailed access rules and private runbooks are outside this edition.
+Это личный учебный проект. Публичная версия описывает архитектуру и инженерные задачи. Текущий статус эксплуатации, подробные правила доступа и внутренние инструкции остаются в частной документации.

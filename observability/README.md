@@ -1,16 +1,14 @@
-# Monitoring and discovery
+# Мониторинг и обнаружение
 
-[Stack diagram](../diagrams/07-monitoring.md) · [Mobile investigation](../incidents/05-mobile.md)
+[Схема](../diagrams/07-monitoring.md) · [Мобильная авторизация](../incidents/05-mobile.md)
 
-Zabbix 8 runs with a PostgreSQL backend. Its web tier uses nginx and PHP-FPM. The Bridge Adapter runs on the same VM. Agent 2 runs on the hypervisors, both DCs and the container host. The monitoring VM uses the classic agent.
+Zabbix 8 работает с PostgreSQL. Веб-интерфейс обслуживают nginx и PHP-FPM. На этой же ВМ запущен Bridge Adapter. На гипервизорах, обоих контроллерах и узле контейнеров работает Agent 2. На сервере мониторинга запущен классический агент.
 
-## Evidence by layer
-
-| Layer | Observed signal | Validation question |
+| Уровень | Что обнаружено | Как подтвердить результат |
 |---|---|---|
-| Host | Agent process and passive server setting | Is the most recent item within the expected interval? |
-| Directory | Custom agent parameters on both DCs | Does each partition have a recent success in each direction? |
-| Storage | MD state and a local SNMP discovery implementation | Does every discovered device have an item and trigger? |
-| Delivery | Bridge Adapter process | Can a test recipient complete authorization and receive a notification? |
+| Узлы | Процесс агента и настройки пассивного опроса | Сверить время последнего значения с интервалом |
+| Каталог | Пользовательские параметры на обоих КД | Проверить давность успешной репликации каждого раздела |
+| Диски | Состояние MD и локальная реализация обнаружения SNMP | Сопоставить массивы с элементами данных и триггерами |
+| Уведомления | Процесс Bridge Adapter | Проверить вход и получение контрольного сообщения отдельно |
 
-The local SNMP template uses discovery to create an array status item and trigger per discovered device. This is implementation evidence. Template assignment and delivery require separate server-side evidence. The inventory did not generate alerts.
+Локальный шаблон SNMP создаёт по результатам обнаружения элемент состояния и триггер для каждого массива. Назначение шаблона и доставку событий необходимо подтверждать на стороне сервера. Во время инвентаризации тестовые уведомления не отправлялись.

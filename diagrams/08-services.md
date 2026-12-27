@@ -1,18 +1,18 @@
-# 08 · Service dependencies
+# 08 · Зависимости инфраструктурных сервисов
 
-[Atlas](README.md) · [Engineering notes](../services/README.md)
+[Все схемы](README.md) · [Подробное описание](../services/README.md)
 
 ```mermaid
 flowchart LR
-  P["PVE"] -->|AD realm| AD["Directory and DNS"]
-  P -->|CIFS media| AP["OpenWrt"]
-  AD -->|DNS forwarder| E["EDGE"]
+  P["PVE"] -->|Вход через AD| AD["Каталог и DNS"]
+  P -->|Образы по CIFS| AP["OpenWrt"]
+  AD -->|Пересылка DNS| E["EDGE"]
   N["Monitor nginx"] -->|FastCGI| PHP["PHP-FPM"]
-  Z["Zabbix Server"] --- PG["Local PostgreSQL"]
-  G["GitLab CE"] --- DB["Bundled PostgreSQL and Redis"]
-  G --- W["Workhorse and nginx"]
-  RN["Runner-labelled VM"] -.->|Enrollment unknown| G
-  DO["Docker Engine"] --- CO["Two Compose projects"]
+  Z["Zabbix Server"] --- PG["Локальный PostgreSQL"]
+  G["GitLab CE"] --- DB["Встроенные PostgreSQL и Redis"]
+  G --- W["Workhorse и nginx"]
+  RN["ВМ с меткой Runner"] -.->|Регистрация не проверена| G
+  DO["Docker Engine"] --- CO["Два проекта Compose"]
 ```
 
-Groups show independent observed relationships. No central reverse-proxy upstream or CI execution is implied. The dotted relationship is a verification question.
+Каждая группа показывает отдельную зависимость. Пунктиром отмечена неподтверждённая регистрация Runner. Схема не предполагает общего обратного прокси или успешного выполнения заданий CI.

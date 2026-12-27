@@ -1,27 +1,27 @@
-# 02 · Physical interfaces and logical paths
+# 02 · Физические интерфейсы и логические сети
 
-[Atlas](README.md) · [Engineering notes](../network/README.md)
+[Все схемы](README.md) · [Подробное описание](../network/README.md)
 
 ```mermaid
 flowchart TB
-  WAN["PPPoE default route"] --- E["EDGE"]
-  E --- A["Access parent"]
-  E --- C["Compute parent"]
+  WAN["Основной маршрут PPPoE"] --- E["EDGE"]
+  E --- A["Интерфейс Access"]
+  E --- C["Интерфейс Compute"]
   A --- T["Wired · Wireless · IoT"]
-  T --- AP["AP tagged uplink configuration"]
-  AP --- W["Common WLAN · two radios"]
-  AP --- I["IoT WLAN · one radio"]
-  AP --- H["Wired LAN ports"]
+  T --- AP["Канал AP с тегами VLAN"]
+  AP --- W["Общий Wi-Fi · два радиомодуля"]
+  AP --- I["Wi-Fi для IoT · один радиомодуль"]
+  AP --- H["Порты LAN"]
   C --- M["Management"]
   C --- V["Services · Lab · Perimeter"]
   C --- X["Development · Infrastructure"]
-  M --- HA["HV-A uplink"]
-  M --- HB["HV-B uplink"]
+  M --- HA["Сетевой интерфейс HV-A"]
+  M --- HB["Сетевой интерфейс HV-B"]
   V --- HB
   V ---|Services| HA
-  SW["Allied Telesis AR-G580"] ---|Core role| LAN["Switched network"]
+  SW["Allied Telesis AR-G580"] ---|Ядро| LAN["Сеть коммутации"]
   LAN -.-> A
   LAN -.-> C
 ```
 
-Solid lines show reported roles, interface configuration or matching VLAN endpoints. The operator confirmed the core model. Dotted lines mark the switching boundary. Port assignments and physical patching are outside the public scope.
+Сплошные линии отражают назначение устройств и конфигурацию интерфейсов VLAN. Модель ядра подтвердил владелец. Пунктиром показан участок коммутации, где точное соответствие физических портов не установлено.

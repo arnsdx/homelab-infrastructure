@@ -1,17 +1,17 @@
-# 07 · Monitoring components
+# 07 · Компоненты мониторинга
 
-[Atlas](README.md) · [Engineering notes](../observability/README.md)
+[Все схемы](README.md) · [Подробное описание](../observability/README.md)
 
 ```mermaid
 flowchart TB
   WEB["nginx"] -->|FastCGI| PHP["PHP-FPM"]
-  S["Monitoring VM"] --- WEB
+  S["ВМ мониторинга"] --- WEB
   S --- Z["Zabbix Server"]
   S --- B["Bridge Adapter"]
   Z --- DB["PostgreSQL 17"]
-  Z -->|Passive source configured| A["Agent 2 endpoints"]
-  Z -.-> D["Directory checks"]
-  T["SNMP discovery template"] -.-> M["MD status items"]
+  Z -->|Указан источник пассивных проверок| A["Узлы с Agent 2"]
+  Z -.-> D["Проверки каталога"]
+  T["Шаблон обнаружения по SNMP"] -.-> M["Метрики состояния MD"]
 ```
 
-Dotted paths refer to operator-reported checks or implementation material. They do not assert completed polling or notification delivery.
+Пунктир обозначает сведения владельца и материалы о настройке шаблона. Успешный опрос и доставка оповещений отдельно не проверялись.

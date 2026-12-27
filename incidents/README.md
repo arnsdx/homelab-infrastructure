@@ -1,13 +1,13 @@
-# Engineering case studies
+# Инженерные разборы
 
-[Project overview](../README.md) · [Evidence categories](../inventory/README.md)
+[Обзор](../README.md) · [Источники сведений](../inventory/README.md)
 
-These are selected historical accounts and diagnostic methods. Where the original cause could not be established, the case distinguishes observations from hypotheses.
+История событий записана со слов владельца. Результаты последующей инвентаризации приведены отдельно. Отсутствующие журналы не реконструировались. Профилактические меры предложены для дальнейшей работы.
 
-| Case | Engineering focus |
+| Инцидент | Задача |
 |---|---|
-| [Directory controller replacement](01-directory.md) | Check inbound replication per naming context |
-| [SDN and service reachability](02-sdn.md) | Separate network and application evidence |
-| [Linux migration](03-boot.md) | Identify the firmware boot target |
-| [Array diagnostics](04-raid.md) | Correlate MD state with guest storage |
-| [Mobile authorization](05-mobile.md) | Separate adapter, API and client observations |
+| [Замена контроллера домена и проверка репликации](01-directory.md) | Сверка входящей репликации по разделам каталога |
+| [Доступность сервисов после изменения SDN](02-sdn.md) | Сопоставление конфигурации кластера с состоянием сети на узлах |
+| [Загрузка Linux после переноса разделов на отдельные диски](03-boot.md) | Выбор загрузочного устройства SCSI в параметрах ВМ |
+| [Отключение дисков в RAID10](04-raid.md) | Связь состава Linux MD с размещением виртуальных дисков |
+| [Нестабильная авторизация в Zabbix Mobile](05-mobile.md) | Разделение проверок адаптера, API и мобильного клиента |

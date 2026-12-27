@@ -29,6 +29,11 @@ def check(ok, description):
         errors.append(description)
 
 
+check(docs["README.md"] == docs["README.ru.md"], "Russian overview mismatch")
+for path, body in docs.items():
+    if path != "README.en.md":
+        check(re.search(r"[А-Яа-яЁё]",body), "Russian text missing in "+path)
+
 for name in files:
     check(name in docs or name in extra, f"Unexpected file {name}")
 for name, text in docs.items():
@@ -64,7 +69,7 @@ hosts = [[int(v.strip()) for v in line.strip("|").split("|")[1:]]
          for line in inventory.splitlines() if re.match(r"^\| HV-[AB] \| \d+ ", line)]
 check(len(hosts) == 2, "Host count")
 check([sum(c) for c in zip(*hosts)] == [14, 8, 3, 74, 96], "Guest and resource totals")
-groups = inventory.split("| Running group |")[1]
+groups = inventory.split("| Группа ВМ |")[1]
 check(sum(int(v) for v in re.findall(r"^\| [^|]+ \| (\d+) \|", groups, re.M)) == 14,
       "Workload groups")
 print(f"{len(docs)} Markdown files, {links} internal links, {len(diagrams)} diagrams, "
