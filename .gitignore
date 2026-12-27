@@ -1,0 +1,30 @@
+# Only reviewed publication formats belong here.
+*
+!*/
+!*.md
+!.gitignore
+!.gitattributes
+!automation/check.py
+# Keep collection workspaces and editor state private even for Markdown.
+**/raw/
+**/private/
+**/exports/
+**/secrets/
+**/local/
+**/.idea/
+**/.vscode/
+**/__pycache__/
+*.local.md
+*.private.md
+.env*
+*.key
+*.pem
+*.pfx
+*.kdbx
+*.conf
+*.log
+*.sql
+*.dump
+*.pcap*
+*.tfstate*
+*.vma*
